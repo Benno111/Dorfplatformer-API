@@ -4,6 +4,18 @@
     {
       "id": 1,
       "percentage": 6.75
+    },
+    {
+      "id": 2,
+      "percentage": 7
+    },
+    {
+      "id": 3,
+      "percentage": 7
+    },
+    {
+      "id": 4,
+      "percentage": 7
     }
   ]
 }
