@@ -20,6 +20,14 @@
     {
       "id": 5,
       "percentage": 3
+    },
+    {
+      "id": 6,
+      "percentage": 5
+    },
+    {
+      "id": 7,
+      "percentage": 5
     }
   ]
 }
