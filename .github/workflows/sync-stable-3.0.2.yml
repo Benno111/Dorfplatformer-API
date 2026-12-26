@@ -1,0 +1,49 @@
+name: Synchronize stable 3.0.2 API
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-stable-3.0.2.yml'
+      - 'tools/sync-stable-3.0.2.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: stable-api
+  cancel-in-progress: false
+jobs:
+  synchronize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for all nine stable manifests from the game repository
+        run: python3 tools/sync-stable-3.0.2.py wait "$RUNNER_TEMP/stable-pins.json"
+      - name: Update the API atomically using this repository's own token
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python3 tools/sync-stable-3.0.2.py apply "$RUNNER_TEMP/stable-pins.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- update-manifest.json; then
+            git add update-manifest.json
+            git commit -m "Publish verified stable 3.0.2 build 1798287404"
+            git push origin HEAD:main
+          fi
+      - name: Request Pages refresh and verify public manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || echo "::warning::Could not request an explicit Pages rebuild; checking deployed document."
+          for attempt in $(seq 1 36); do
+            if curl -fsSL --max-time 15 "https://benno111.github.io/Dorfplatformer-API/update-manifest.json?stable=1798287404-$attempt" | jq -e '.version=="3.0.2" and .version_id==1798287404 and .channels.stable.version=="3.0.2" and .channels.stable.version_id==1798287404' >/dev/null; then
+              echo "Stable 3.0.2 has been verified on GitHub Pages."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::API commit succeeded, but Pages has not served the verified document yet."
+          exit 1
