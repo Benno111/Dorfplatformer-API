@@ -7,27 +7,27 @@
     },
     {
       "id": 2,
-      "percentage": 7
+      "percentage": 12
     },
     {
       "id": 3,
-      "percentage": 7
+      "percentage": 12
     },
     {
       "id": 4,
-      "percentage": 7
+      "percentage": 99.9999
     },
     {
       "id": 5,
-      "percentage": 3
+      "percentage": 0
     },
     {
       "id": 6,
-      "percentage": 5
+      "percentage": 0.112
     },
     {
       "id": 7,
-      "percentage": 5
+      "percentage": 12
     }
   ]
 }
