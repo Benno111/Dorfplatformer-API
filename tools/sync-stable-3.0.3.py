@@ -2,7 +2,6 @@
 """One-shot stable 3.0.3 synchronization, after all game pins are verified."""
 import argparse
 import json
-import re
 from pathlib import Path
 import time
 from urllib.request import Request, urlopen
@@ -11,7 +10,9 @@ REPO = "benno11/Dorfplatformer-Timetravel"
 BASE = f"https://github.com/{REPO}/releases"
 MINIMUM_BUILD = 1798287404
 VERSION = "3.0.3"
-COMMIT = "658e383650a4679587f765b869f1712d277b3b23"
+COMMIT = "6f0677f3409ba9aed3425da5313aab1970e33392"
+SOURCE = "draft-main-636"
+BUILD = 1798469313
 TARGETS = {
     "full": ("windows-x64", "windows-x86", "linux-x64", "android-universal", "ios-arm64"),
     "lite": ("windows-x64", "windows-x86", "linux-x64", "android-universal"),
@@ -50,10 +51,10 @@ def validate_pin(document, target, edition):
     source = document.get("source_release", "")
     build = document.get("version_id")
     return (
-        type(build) is int and MINIMUM_BUILD < build <= 2100000000
+        type(build) is int and MINIMUM_BUILD < build == BUILD
         and document.get("version") == VERSION
         and document.get("commit") == COMMIT
-        and re.fullmatch(r"draft-release-stable-3\.0\.3-\d+", source) is not None
+        and source == SOURCE
         and document.get("channel") == "stable"
         and document.get("target") == target
         and document.get("edition") == edition
